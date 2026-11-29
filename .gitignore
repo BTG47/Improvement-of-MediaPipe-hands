@@ -1,0 +1,37 @@
+
+# Configuración local
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Entornos locales
+.venv/
+venv/
+.conda/
+
+# Datos y resultados experimentales
+datasets/*
+results/*
+
+# Modelos neuronales
+*.task
+*.tflite
+*.pt
+*.pth
+*.onnx
+
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

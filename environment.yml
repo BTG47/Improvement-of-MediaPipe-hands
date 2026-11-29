@@ -1,0 +1,15 @@
+
+# Entorno común del proyecto Hand Manipulation.
+# Las dependencias Python se centralizan en requirements.txt.
+
+name: hand-manipulation
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.11
+  - pip=25.0.1
+  - pip:
+      - -r requirements.txt
