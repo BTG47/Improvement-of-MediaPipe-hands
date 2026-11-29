@@ -10,7 +10,7 @@ class InferencePipeline:
         self.event_detector = event_detector
         self.refiner = refiner
 
-    def run(self, source, *, mode='full', cached_poses=None):
+    def run(self, source, *, mode='full', cached_poses=None, on_initial_poses=None):
         """Ejecuta pose, eventos o ambos. La caché debe validarse externamente."""
         if mode not in ('pose', 'events', 'full'):
             raise ValueError('Modo inválido')
@@ -33,6 +33,8 @@ class InferencePipeline:
                 self.estimator.close()
             initial = SequencePrediction(info.sequence_id, poses, [])
             initial.validate(info.num_frames)
+            if on_initial_poses is not None:
+                on_initial_poses(initial)
             if self.refiner is not None:
                 poses = self.refiner.refine(source, tuple(poses))
         else:

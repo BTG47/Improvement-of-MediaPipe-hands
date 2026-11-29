@@ -1,13 +1,10 @@
 """Evalúa los CSV de la prueba de inferencia conocida sin repetir el modelo."""
 import argparse
-import csv
 import json
 import os
 from pathlib import Path
-import numpy as np
 import yaml
 from dotenv import load_dotenv
-from core import HandPose, PoseSource, Handedness, Event, EventType, SequencePrediction
 from data import DexYCBIndex
 from data.annotations import DexYCBAnnotations
 from data.splits import load_splits
@@ -17,35 +14,7 @@ from experiments import Evaluator
 BASE=Path(__file__).resolve().parents[1]
 
 
-def load_prediction(folder, sequence_id):
-    """Reconstruye la predicción exportada desde cero, sin completar ausencias."""
-    folder=Path(folder)
-    with (folder/'puntos.csv').open(newline='') as f:
-        reader=csv.DictReader(f)
-        columns=[f'{a}{i}' for i in range(21) for a in ('x','y')]
-        if reader.fieldnames!=['cuadro',*columns]:
-            raise ValueError('Cabecera de puntos inválida')
-        points=list(reader)
-    with (folder/'pose_metadata.csv').open(newline='') as f:
-        reader=csv.DictReader(f)
-        if reader.fieldnames!=['cuadro','source','handedness','confidence']:
-            raise ValueError('Cabecera de procedencia inválida')
-        metadata=list(reader)
-    poses=[]
-    for i,(p,m) in enumerate(zip(points,metadata,strict=True)):
-        if int(p['cuadro'])!=i or int(m['cuadro'])!=i:
-            raise ValueError('Índices incompatibles')
-        coords=[p[k] for k in columns]
-        if any(coords) and not all(coords):
-            raise ValueError('Pose parcial')
-        landmarks=np.asarray(coords,dtype=np.float32).reshape(21,2) if any(coords) else None
-        poses.append(HandPose(i,landmarks,PoseSource(m['source']),Handedness(m['handedness']),float(m['confidence']) if m['confidence'] else None))
-    with (folder/'eventos.csv').open(newline='') as f:
-        reader=csv.DictReader(f)
-        if reader.fieldnames!=['cuadro','evento']:
-            raise ValueError('Cabecera de eventos inválida')
-        events=[Event(int(r['cuadro']),EventType(r['evento'])) for r in reader]
-    return SequencePrediction(sequence_id,poses,events)
+from experiments.results import load_prediction
 
 
 def main():
