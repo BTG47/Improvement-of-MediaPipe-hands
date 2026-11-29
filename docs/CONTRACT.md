@@ -41,6 +41,10 @@ Enumeraciones: PoseSource = MISSING, DETECTED, PREDICTED, INTERPOLATED (valores 
 
 Orden de landmarks: muñeca 0; pulgar 1–4; índice 5–8; medio 9–12; anular 13–16; meñique 17–20. Verificar correspondencia DexYCB antes de puntuar. Conversión normalizada a píxeles x*W, y*H; invertir recortes, escalas y transformaciones internas antes de entregar la pose. Estado (p.ej. sujetando) persiste; evento solo marca transición. No obligar a los algoritmos a devolver estados.
 
+### Inmutabilidad de imágenes
+
+Frame copia el array a bytes inmutables al construirse. Leer `frame.image` no requiere copia adicional. Para modificar la imagen usar `image = frame.image.copy()`. Esto evita contaminación entre componentes a cambio de una copia inicial por cuadro.
+
 ## 3. Interfaces (`core/interfaces.py`)
 
 ```python

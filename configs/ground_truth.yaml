@@ -1,0 +1,12 @@
+# Configuración del generador local de referencias de agarre.
+#
+# Parámetros seleccionados mediante análisis de sensibilidad
+# sobre las 60 grabaciones de desarrollo de DexYCB subject-01.
+#
+# Los eventos representan el inicio del movimiento sostenido
+# del objeto objetivo, no una medición directa del contacto
+# entre la mano y el objeto.
+
+threshold: 0.003
+persistence: 3
+calibrated: true
