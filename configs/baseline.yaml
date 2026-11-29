@@ -1,0 +1,18 @@
+# Baseline local. Los parámetros de eventos aún requieren calibración en dev.
+name: baseline
+seed: 42
+estimator:
+  method: mediapipe
+  params:
+    model_path: models/hand_landmarker.task
+    min_hand_detection_confidence: 0.5
+    min_hand_presence_confidence: 0.5
+    min_tracking_confidence: 0.5
+refiner: null
+event_detector:
+  method: simple
+  params:
+    close_threshold: 0.35
+    open_threshold: 0.65
+    persistence: 3
+    max_missing: 5
