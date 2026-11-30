@@ -1,4 +1,4 @@
-# Guía de experimentación (MVP)
+# Guía de experimentación: cómo medimos nuestras mejoras
 
 ## Inicio rápido
 
@@ -14,7 +14,7 @@ python benchmark.py --config configs/baseline.yaml --split dev --mode events --r
 
 ## Desarrollo y ablaciones
 
-Copiar `configs/baseline.yaml` a `configs/experiments/<nombre>.yaml`, registrar el método en `inference/registry.py`, ajustar exclusivamente en dev y elegir sobre val. No alterar el baseline para simular mejoras. Cada técnica debe poder activarse/desactivarse mediante configuraciones separadas. Comparar el sistema completo contra una variante sin cada técnica; las pruebas incrementales son complementarias. E0: pose baseline/eventos baseline; E1: pose mejorada/eventos baseline; E2: pose baseline/eventos mejorados; E3: ambos mejorados. Evaluar las cuatro combinaciones sobre el mismo conjunto y condiciones.
+Copiar `configs/baseline_calibrated.yaml` a `configs/experiments/<nombre>.yaml`, registrar el método en `inference/registry.py`, ajustar exclusivamente en dev y elegir sobre val. No alterar el baseline para simular mejoras. Cada técnica debe poder activarse/desactivarse mediante configuraciones separadas. Comparar el sistema completo contra una variante sin cada técnica; las pruebas incrementales son complementarias. E0: pose baseline/eventos baseline; E1: pose mejorada/eventos baseline; E2: pose baseline/eventos mejorados; E3: ambos mejorados. Evaluar las cuatro combinaciones sobre el mismo conjunto y condiciones.
 
 Para test, congelar configuración, código y pesos previamente. El comando `python benchmark.py --config configs/final.yaml --split test --confirm-test` exige confirmación y conjunto completo. La confirmación es una barrera contra accidentes, no un mecanismo de aislamiento de archivos ni una certificación de que los parámetros están congelados. No explorar o ajustar a partir de test.
 
@@ -34,7 +34,7 @@ La reutilización exige estado completed, misma partición/dataset, identidad de
 
 ```python
 from experiments.results import compare_runs
-result = compare_runs('results/baseline_dev_01', 'results/candidate_dev_01')
+result = compare_runs('results/E0_dev', 'results/E1_dev')
 print(result)
 ```
 
@@ -42,4 +42,45 @@ Rechaza ejecuciones incompletas, IDs distintos, entradas o referencias distintas
 
 ## Verificación
 
-`python -m pytest tests/ -v`. Las pruebas sintéticas no sustituyen el smoke test real de una grabación completa ni el benchmark de dev. El detector geométrico sigue sin calibración definitiva. El código no usa datos de GT para producir poses o eventos dentro del pipeline; las referencias se cargan para evaluación. Los hashes de referencias de DexYCB incluyen el CSV global preparado, lo que es una comprobación conservadora de compatibilidad.
+`python -m pytest tests/ -v`. Las pruebas sintéticas no sustituyen el smoke test real de una grabación completa ni el benchmark de dev. El detector geométrico fue calibrado en dev; todavía falta materializar el E0 full calibrado y validar en datos independientes. El código no usa datos de GT para producir poses o eventos dentro del pipeline; las referencias se cargan para evaluación. Los hashes de referencias de DexYCB incluyen el CSV global preparado, lo que es una comprobación conservadora de compatibilidad.
+
+
+## Recorrido recomendado para el equipo
+
+Quiero que usemos los mismos datos y configuraciones de referencia para no perder tiempo discutiendo qué significa cada resultado. Los primeros comandos de esta guía conservan el baseline original para reproducir la evidencia histórica. Para nuevos experimentos usamos el calibrado. Si no existe `configs/baseline_calibrated.yaml`, verifica el commit de cierre antes de empezar; no sustituyas el original.
+
+```bash
+# Materializar los eventos del candidato calibrado (rápido, modo events).
+python benchmark.py --config configs/baseline_calibrated.yaml --split dev --mode events --reuse-poses results/baseline_dev_01 --output results/E0_events_dev
+# Materializar E0 completo (vuelve a ejecutar MediaPipe; no admite caché full).
+python benchmark.py --config configs/baseline_calibrated.yaml --split dev --mode full --output results/E0_dev
+```
+
+Verifica TP=81, FP=137, FN=399, error_sum=216 en el primer run. En el segundo contrasta también la pose con el original y guarda cualquier discrepancia; no manipules salidas para que coincidan. Los tiempos históricos (42.12 s full y 2.85 s events con 8 vistas) no son una garantía en otros equipos. Si no tengo caché compatible, corro full o pose de nuevo. Para comparar solo pose, ejecuto dos runs pose; para eventos, dos runs events. Para el reporte integrado, los cuatro full.
+
+| Run | Estimador/refinador | Detector |
+|---|---|---|
+| E0 | MP original / null | simple calibrado |
+| E1 | pose elegida | simple calibrado |
+| E2 | MP original / null | eventos elegidos |
+| E3 | pose elegida | eventos elegidos |
+
+Creo `configs/experiments/E1.yaml`, `E2.yaml`, `E3.yaml` al tener los métodos registrados; no son archivos existentes todavía. Para cada configuración ejecuto, por ejemplo:
+
+```bash
+python benchmark.py --config configs/experiments/E1.yaml --split dev --mode full --output results/E1_dev
+python benchmark.py --config configs/experiments/E1.yaml --split val --mode full --output results/E1_val
+```
+
+Repito E0 y demás métodos con los mismos splits/modos. Abro notebook 04 con sus directorios. Para una ablación, creo por ejemplo E1 sin CLAHE y E1 sin EMA, conservando todo lo demás; ejecuto los mismos IDs. Una comparación ilustrativa (sin números inventados):
+
+| Config | Técnica desactivada | DR | PCK | Jitter común y soporte | F1 | Delta |
+|---|---|---|---|---|---|---|
+| E3 | Ninguna | pendiente | pendiente | pendiente | pendiente | referencia |
+| E3_no_clahe | CLAHE | pendiente | pendiente | pendiente | pendiente | pendiente |
+| E3_no_ema | EMA | pendiente | pendiente | pendiente | pendiente | pendiente |
+| E3_no_feature | Característica nueva | pendiente | pendiente | pendiente | pendiente | pendiente |
+
+Son nombres de ejemplo, no técnicas obligatorias. Medimos al menos tres técnicas del curso y no cambiamos varios factores a la vez en una ablación. El efecto puede depender de la combinación. No confundimos mejora de pose con mejora de eventos: E0/E1 y E2/E3 aíslan pose; E0/E2 y E1/E3 aíslan detector.
+
+Antes de compartir un resultado, guardo commit, estado dirty, configuración, modelo, IDs, hashes, modo, split, versión del evaluador, métricas, soportes, predicciones y casos visuales. Los resultados históricos dirty se conservan como evidencia de desarrollo, no como ejecución de un commit limpio. No ejecutar test antes de la selección conjunta.

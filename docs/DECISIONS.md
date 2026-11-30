@@ -1,6 +1,6 @@
 # Registro de decisiones D01–D96
 
-Fecha de cierre: 29 de noviembre de 2026. Estado: diseño aprobado; implementación pendiente. Las formulaciones condensan los acuerdos de las diez sesiones. Las convenciones empíricas pendientes se registran en STATE.md. Las decisiones posteriores prevalecen sobre propuestas anteriores incompatibles.
+Fecha de cierre: 29 de noviembre de 2026. Estado: registro histórico de decisiones aprobadas; infraestructura implementada y en cierre documental. Las formulaciones condensan los acuerdos de las diez sesiones. Las convenciones empíricas pendientes se registran en STATE.md. Las decisiones posteriores prevalecen sobre propuestas anteriores incompatibles.
 
 | ID | Decisión acordada | Motivación y alternativa descartada |
 |---|---|---|
@@ -20,7 +20,7 @@ Fecha de cierre: 29 de noviembre de 2026. Estado: diseño aprobado; implementaci
 | D14 | Interfaz FrameSource y lectores especializados. | Unificar entradas sin imponer almacenamiento. |
 | D15 | RGB uint8 a resolución original. | Comparación geométrica y fotométrica consistente. |
 | D16 | FrameSource y AnnotationSource independientes. | Evitar acceso accidental a referencias durante inferencia. |
-| D17 | Dev/val/test 60/20/20 por grabación física; balance por objeto y lateralidad. | Evitar mezcla de vistas de la misma acción. Distribución respaldada por auditoría; manifiestos pendientes. |
+| D17 | Dev/val/test 60/20/20 por grabación física; balance por objeto y lateralidad. | Evitar mezcla de vistas de la misma acción. Distribución respaldada por auditoría; manifiestos congelados posteriormente. |
 | D18 | Índice ligero independiente del lector. | Descubrir metadatos sin cargar imágenes. |
 | D19 | Consultas genéricas sobre particiones autorizadas. | Facilitar investigación, sin API ni exportador YOLO especializado. |
 | D20 | Preparación explícita y caché versionada (C). | Generar referencias reproducibles una vez; rechazar datos obsoletos. |
@@ -72,7 +72,7 @@ Fecha de cierre: 29 de noviembre de 2026. Estado: diseño aprobado; implementaci
 | D66 | Un evento físico compartido entre vistas sincronizadas. | Evitar duplicación de referencias y discrepancias entre cámaras. |
 | D67 | joint_2d directo previa comprobación anatómica. | Evaluar en píxeles sin reproyección. |
 | D68 | Validez de landmarks y visibilidad por máscara separadas. | Una mano anotada puede estar ocluida. |
-| D69 | Inicio por umbral de desplazamiento y persistencia. | Evitar ruido aislado; parámetros pendientes. |
+| D69 | Inicio por umbral de desplazamiento y persistencia. | Evitar ruido aislado; parámetros fijados posteriormente en 0.003 y persistencia 3. |
 | D70 | Calibrar GT exclusivamente en dev. | No adaptar referencia a test ni a predicciones. |
 | D71 | Referencia indeterminada explícita. | No inventar eventos ni tratarlos como negativos. |
 | D72 | Grabaciones exploradas detalladamente en dev. | Evitar contaminación del test. |
@@ -85,7 +85,7 @@ Fecha de cierre: 29 de noviembre de 2026. Estado: diseño aprobado; implementaci
 | D79 | Detener experimento fallido; conservar parciales. | No reportar evaluaciones incompletas como completas. |
 | D80 | Confirmación explícita de test y configuración congelada. | Prevenir uso accidental del conjunto final. |
 | D81 | Completar todo el MVP antes de liberar (B). | Disponibilidad futura limitada; autonomía del equipo. No obliga robustez opcional. |
-| D82 | main y ramas por objetivo; infraestructura opcional. | Git sencillo, sin GitFlow. |
+| D82 | rama estable (master en el repositorio actual) y ramas por objetivo; infraestructura opcional. | Git sencillo, sin GitFlow. |
 | D83 | Propiedad de módulos y cambios consensuados. | Evitar conflictos de contrato. |
 | D84 | Documentar decisiones, razones, alternativas y requerimientos. | Defender metodología e ingeniería. |
 | D85 | Código y metadatos en Git, pesados externos. | Evitar repositorio de 13 GiB. |
@@ -100,3 +100,14 @@ Fecha de cierre: 29 de noviembre de 2026. Estado: diseño aprobado; implementaci
 | D94 | Pruebas automáticas de lógica y manuales de GUI. | Evitar automatización gráfica innecesaria. |
 | D95 | Implementación incremental por dependencias. | Detectar fallos temprano. |
 | D96 | Definition of Done completa antes de liberar. | Código existente no equivale a infraestructura operativa. |
+
+
+## Resoluciones posteriores al diseño (no nuevas decisiones numeradas)
+
+- Entorno único Python 3.11.18; versiones registradas en DATA_SETUP. Modelo real CPU probado, hash fijado.
+- Manifiestos 60/20/20 congelados, seed 42; caché preparada con 0.003/3 y sin referencias indeterminadas en la ejecución reportada. Mantener la distinción entre validez y visibilidad, y la auditoría anatómica pendiente.
+- Baseline simple implementado solo con apertura relativa; se calibró en dev con 42 configuraciones; candidato 15 seleccionado por F1, precision, error y orden. Preservamos original y calibrado.
+- Runner implementado con modos, hashes, no sobrescritura, test completo confirmado y reutilización solo en events. No afirmar aislamiento criptográfico total ni determinismo absoluto.
+- Anotador evolucionó a ventana redimensionable, ayuda, botones, línea temporal y feedback; se mantiene CSV y OpenCV. Visualizador verificado localmente según el usuario.
+- Se reportan 95 tests locales aprobados. Se distingue CLI sobre MP4 comparativo de prueba sobre video original. Pendientes, evidencias y tag en STATE/MVP_RELEASE.
+- Los documentos originales permanecen byte por byte en archive; estas resoluciones registran la implementación observada, no sustituyen acuerdos del equipo.

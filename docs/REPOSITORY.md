@@ -1,46 +1,37 @@
-# Organización del repositorio (prevista)
+# Mapa del repositorio vigente
+
+Árbol contrastado con los patches de infraestructura. Los archivos de entorno, manifiestos y configuración calibrada son parte del repositorio local y deben comprobarse antes del tag. Los métodos mejorados se crearán en las ramas del equipo; no existen aún en estos patches.
 
 ```text
 hand-manipulation/
-├── PROJECT.md
-├── core/{__init__,enums,types,interfaces}.py
-├── data/{__init__,dexycb_index,dexycb_reader,video_reader,image_reader,annotations,grasp_ground_truth,splits,validation,queries}.py
-├── inference/
-│   ├── {__init__,pipeline,registry,exporter}.py
-│   ├── estimators/{__init__,mediapipe_estimator,improved_estimator}.py
-│   ├── refiners/__init__.py
-│   └── events/{__init__,simple_detector,improved_detector}.py
-├── experiments/{__init__,runner,evaluator,metrics,event_matching,aggregation,results}.py
-├── tools/{__init__,dataset_inspector,event_annotator,drawing,comparison}.py
-├── notebooks/
-│   ├── 01_explore_dexycb.ipynb
-│   ├── 02_explore_grasp_events.ipynb
-│   ├── 03_baseline_analysis.ipynb
-│   └── 04_experiment_comparison.ipynb
-├── configs/
-│   ├── baseline.yaml
-│   ├── final.yaml
-│   ├── ground_truth.yaml
-│   ├── experiments/
-│   └── splits/{dev,val,test}.json
-├── datasets/derived/
-├── videos_propios/{buena_luz,poca_luz,movimiento_rapido}/
-├── models/README.md
-├── results/
-├── tests/
-├── docs/
-├── correr.py
-├── benchmark.py
-├── preparar_datos.py
-├── anotar.py
-├── visualizar.py
-├── environment.yml
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── LEEME.md
+  LEEME.md / PROJECT.md
+  core/              # enums.py, types.py, interfaces.py
+  data/              # índice, lectores, annotations, grasp_ground_truth,
+                     # splits, validation, queries
+  inference/
+    pipeline.py / registry.py / exporter.py
+    estimators/mediapipe_estimator.py
+    refiners/         # punto de extensión
+    events/simple_detector.py
+  experiments/       # runner, results, evaluator, metrics,
+                     # event_matching, aggregation
+  tools/             # dataset_inspector, calibrate_grasp, calibrate_events,
+                     # smoke_inference, smoke_evaluation, drawing, research
+  notebooks/         # 01–04
+  configs/
+    baseline.yaml / baseline_calibrated.yaml / final.yaml / ground_truth.yaml
+    splits/           # dev.json, val.json, test.json
+    experiments/      # YAML nuevos del equipo
+  models/README.md
+  tests/              # tests por bloque
+  docs/               # guías vigentes y archive/
+  preparar_datos.py / correr.py / benchmark.py / anotar.py / visualizar.py
+  environment.yml / requirements.txt / .env.example / .gitignore
+  datasets/derived/   # caché local
+  videos_propios/    # originales y referencias locales
+  results/           # ejecuciones y evidencia local
 ```
 
-Llaves indican varios archivos/directorios, no nombres literales. improved_estimator/improved_detector son puntos de extensión, no mejoras ya hechas. Todos los paquetes incluyen __init__.py. robustez.py opcional, no en MVP. Comentarios profesionales en español, encabezado breve por archivo, docstrings en interfaces/clases/funciones relevantes y comentarios internos solo para lógica no evidente.
+`core` no importa modelos ni lectores. Las interfaces se describen en [CONTRACT](CONTRACT.md); los ejemplos de extensión en [DEVELOPMENT_GUIDE](DEVELOPMENT_GUIDE.md). No agregamos dependencias o código de otros objetivos sin coordinación. Conservamos comentarios profesionales en español, docstrings de interfaces/clases y comentarios internos para lógica no obvia.
 
-Git: main estable, feature/hand-pose y feature/grasp-release; feature/infrastructure opcional. Tag v0.1.0-mvp después de verificar; v1.0.0 al integrar entrega. No una rama por experimento. Contrato común consensuado antes de cambios. Compartir código, configuraciones, manifests, pruebas, docs, anotaciones manuales y resúmenes seleccionados; excluir dataset original, cachés, modelos pesados, videos, resultados masivos y .env personal. ZIP Blackboard distinto: sí incluye videos, CSV, evidencias, informe y slides; no DexYCB, entornos ni temporales. Asegurar modelos disponibles conforme a licencia e instrucciones para demo sin red.
+Git: `master` estable, `feature/hand-pose` y `feature/grasp-release` desde el futuro tag `v0.1.0-mvp`. `v1.0.0` corresponderá a la entrega integrada. Código/config/manifiestos/pruebas/docs en Git; datos originales, pesos, .env, videos y resultados pesados por separado. No asumir que una carpeta vacía se conserva al clonar. El ZIP académico sí incluye videos, anotaciones, predicciones, comparación, informe y slides; no incluye DexYCB, entornos ni temporales. Ver requisitos en [PROJECT](../PROJECT.md).

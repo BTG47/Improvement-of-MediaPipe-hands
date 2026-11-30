@@ -1,34 +1,31 @@
-# Estado y pendientes
+# Estado vigente — 29/11/2026
 
-Fecha: 29/11/2026. Diseño D01–D96 aprobado. No se ha implementado ni ejecutado el sistema definitivo. La inspección manual del usuario constituye evidencia de estructura, no una prueba de la infraestructura.
+**Corte funcional de infraestructura, previo a tag.** No es el estado del proyecto académico completo. La implementación se terminó y el usuario reporta 95 pruebas aprobadas. Los dos métodos mejorados aún corresponden al equipo investigador.
 
-## Evidencia disponible
+| Bloque | Evidencia | Estado |
+|---|---|---|
+| Entorno/core | Conda Python 3.11.18, tipos y lectores probados | Validado localmente |
+| Datos | Auditoría estructural, splits 60/20/20, GT 0.003/3 | Preparado; auditoría semántica pendiente |
+| Inferencia | MediaPipe CPU real; smoke 72 cuadros, 60 poses | Validado |
+| Evaluación | local-v1, casos matemáticos y benchmark real | Validado local, no oficial |
+| Motor | 8 vistas y 480 vistas completas, reutilización 2.85 s con contadores idénticos | Validado |
+| Herramientas | 4 notebooks, anotador UI v2, visualizador; usuario confirmó funcionamiento base y visualizador | Implementado; ejecución completa notebooks/UI v2 no confirmada explícitamente |
+| Calibración | 42 configuraciones, 480 vistas dev; candidato 15, F1 0.232092 | Selección validada; E0 full pendiente |
+| CLI | 72 cuadros MP4 comparativo, sin excepción; tests sintéticos video/carpeta | Funcional; prueba real original/RGB pendiente |
+| Documentación | Reorganización actual | Revisar antes de tag |
 
-- Auditoría de subject-01: 100 grabaciones, 800 vistas, 58,160 RGB, 7,270 instantes físicos, 20 objetos × 5 grabaciones, lateralidad 50/50, cero inconsistencias de nombres. 100 pose.npz auxiliares.
-- NPZ muestreados: cuadro 0 con joint_2d=-1 y sin máscara de mano; cuadros 36 y 71 con 21 puntos y máscara ID255. Superposición visual razonable en cuadro 36, una cámara.
-- pose.npz de primera grabación: pose_y (72,4,7) y pose_m (72,1,51). Toolkit confirma orden de cuaterniones xyzw y traslación final. El visor descarta pose identidad con traslación cero; incorporar comprobación de sentinela.
-- Gráfica de primera grabación: reposo aproximado 0–29, movimiento inicial 30–35, sostenido desde 36; evento 36 es candidato, no GT definitivo. Traslaciones graficadas suponiendo metros.
+## Evidencia numérica
 
-## Pendientes de resolución durante implementación
+`baseline_dev_01`: 34,944 cuadros, DR 88.3077%, PCK 59.0035%, jitter 2.939842, F1 original 0.159864. Git dirty durante ese run. `calibration_events_01`: 81 TP,137 FP,399 FN, F1 0.232092, calibrado solo dev. No se han ejecutado resultados de val/test en la evidencia compartida. Ver [EVALUATION_GUIDE](EVALUATION_GUIDE.md).
 
-| Pendiente | Criterio para cerrar |
-|---|---|
-| Entorno | Probar Python y versiones de MediaPipe, NumPy, OpenCV, PyYAML, pytest, Jupyter, pandas, matplotlib y demás dependencias necesarias; fijar versiones compatibles en un solo entorno Conda. |
-| Datos físicos | Confirmar ubicación de calibration.tar.gz extraído; decodificar imágenes/anotaciones y verificar integridad; no declarar dataset íntegro solo por nombres. |
-| Manifiestos | Crear y congelar dev/val/test reproducibles con restricciones D17/D72. |
-| Landmarks | Validar orden anatómico y casos parciales/fuera de imagen; definir máscara de validez GT. |
-| Visibilidad | Contabilizar discrepancias seg==255 vs joint_2d válido, verificar semántica y fijar definición local. |
-| GT temporal | Verificar unidades, sentinelas, frame alignment y calibrar tau/k solo dev. Documentar casos indeterminados. |
-| Baseline eventos | Definir umbrales de apertura/velocidad, persistencia, ausencia e inicialización en dev. No confundir con baseline oficial. |
-| Evaluador oficial | No disponible; base de índices y detalles de métricas aún desconocidos. Si llega, revisar interfaz y reevaluar sin alterar predicciones. |
-| Videos propios | Grabar/anotar/revisar los tres videos; no usar test propio para ajustar sin declarar. |
-| Pruebas reales | Ejecutar modelo CPU y baseline dev completo, anotador y visualizador en entorno local; no hay resultados de rendimiento aún. |
-| Integración | Compañeros desarrollan métodos, ablan técnicas, comparan E0–E3, congelan final.yaml y completan entrega. |
+## Pendientes actuales
 
-## Precisiones nuevas del documento (no decisiones adicionales aprobadas)
+- Confirmar `configs/baseline_calibrated.yaml` en Git, manifiestos, archivos de entorno y modelo exacto.
+- Materializar E0 events y E0 full, conservar original; revisar notebook 04 con rutas correctas.
+- Ejecutar los cuatro notebooks, verificar UI v2 y guardado/recarga; auditar GT, visibilidad y correspondencia anatómica. No cambiar referencias por conveniencia.
+- Probar CLI real sobre video original independiente y carpeta RGB; validar CSV. Preparar y evaluar los tres videos propios con anotaciones independientes.
+- Revisar documentación contra repositorio local, pytest, árbol limpio, commit y tag MVP. Después liberar ramas.
+- Implementar propuestas, calibrar dev, seleccionar val, medir ablaciones, matriz E0–E3 y congelar final.yaml; evaluar test sin ajustes. Preparar reporte, slides, ZIP y demo.
+- Evaluador oficial y base de índices oficial siguen sin confirmar. Si llega, revisar compatibilidad y reevaluar predicciones sin editarlas.
 
-Se proponen por coherencia operativa: semilla 42; reservar también 20200709_150906 en dev de forma conservadora; raíz DEXYCB_ROOT padre del sujeto; --limit cuenta grabaciones; defaults CLI dev/full/dexycb; FPS 30 para carpetas, --fps opcional; final.yaml provisional puede seleccionar baseline; hashes y campos auxiliares de resultados; recrear refinador si conserva estado; validar sentinela identidad de pose.npz. Revisar estas convenciones al implementar. El usuario aprobó la estrategia general, no necesariamente cada detalle de API. No se fijaron umbrales ni versiones numéricas sin evidencia.
-
-## Cambios prevalentes
-
-D64/B: un entorno, no requirements-dev. D77: robustez complementaria. D81/B y D88/B: entregar MVP completo, no liberar por etapas; implementación interna sigue siendo incremental D95. D82: rama de infraestructura opcional. D17: estrategia confirmada, manifiestos aún no creados. D20/C: preparación explícita con caché versionada.
+El plan de implementación original y las decisiones se conservan como historial, no como checklist vigente. Ver [cierre](MVP_RELEASE.md).

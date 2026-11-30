@@ -1,6 +1,6 @@
 # Hand Manipulation — especificación del proyecto
 
-**Estado:** diseño cerrado, 29 de noviembre de 2026. Equipo de tres integrantes. Entrega y demostración: 2 de diciembre de 2026. Este paquete contiene documentación de diseño, no una implementación.
+**Estado:** infraestructura implementada, 95 pruebas locales superadas, baseline de eventos calibrado en dev; candidata a liberación. Equipo de tres integrantes. Entrega y demostración: 2 de diciembre de 2026. Ver [cierre del MVP](docs/MVP_RELEASE.md) para evidencias, calibración y validaciones locales pendientes. Los métodos mejorados aún no están integrados.
 
 ## Objetivo y alcance
 
@@ -8,9 +8,9 @@ Sistema monocular RGB offline que mejora MediaPipe Hands y reconoce transiciones
 
 ## Requerimientos y trazabilidad
 
-Fuente primaria: `Proyecto final.pdf`, secciones 2–6, revisado para este cierre. La siguiente matriz distingue requisitos del enunciado de elecciones locales.
+Fuente primaria: `Proyecto final.pdf`, secciones 2–6, según la matriz de requisitos conservada del diseño. La siguiente matriz distingue requisitos del enunciado de elecciones locales.
 
-| ID | Requisito del PDF | Implementación prevista / decisión |
+| ID | Requisito del PDF | Implementación / decisión |
 |---|---|---|
 | R01 | Encontrar mano en más cuadros que MediaPipe original | HandPoseEstimator, DR, D28/D49 |
 | R02 | Mejorar ubicación de 21 puntos | PCK@10 px, D26/D29/D51 |
@@ -32,11 +32,11 @@ Rúbrica: desempeño 30, técnicas/ablación 25, videos 15, reporte 20, código/
 
 | Integrante | Trabajo |
 |---|---|
-| Infraestructura (usuario + asistencia IA para código) | Contratos, datos, GT, baselines, evaluación, benchmark, herramientas, documentación, pruebas y coordinación de integración. Usuario ejecuta y valida sobre datos reales. |
+| Infraestructura (coordinación y asistencia IA para código) | Contratos, datos, GT, baselines, evaluación, benchmark, herramientas, documentación, pruebas y coordinación de integración. Validación local sobre datos reales por el responsable de infraestructura. |
 | Objetivo 1 | Estimador/refinador mejorado, experimentos de cobertura/precisión/estabilidad, ablaciones, configuración, análisis de fallas y contribución al informe. |
 | Objetivo 2 | Detector de agarre/suelta, experimentos con predicciones baseline y mejoradas, ablaciones, configuración, análisis de fallas y contribución al informe. |
 
-Los tres coordinan grabaciones, anotaciones, revisión cruzada, informe y demo. No se asignan nombres ni fechas individuales no acordadas. Ambos investigadores pueden crear módulos auxiliares; los cambios del contrato se consensúan. La infraestructura se entrega completa y verificada, no por entregas parciales al equipo.
+Los tres coordinan grabaciones, anotaciones, revisión cruzada, informe y demo. No asignamos nombres ni fechas individuales no acordadas. Ambos investigadores pueden crear módulos auxiliares; los cambios del contrato se consensúan. La infraestructura se entrega completa y verificada, no por entregas parciales al equipo.
 
 ## Referencias de diseño
 
@@ -46,4 +46,4 @@ Los tres coordinan grabaciones, anotaciones, revisión cruzada, informe y demo. 
 - https://dex-ycb.github.io/ ; https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/python
 - Robustness Evaluation in Hand Pose Estimation Models using Metamorphic Testing (arXiv:2303.04566) y Vision-Based Hand Shadowing for Robotic Manipulation via Inverse Kinematics (arXiv:2603.11383), motivación discutida previamente; no se importan sus métricas como si fueran las del proyecto.
 
-Ver [contrato](docs/CONTRACT.md), [decisiones](docs/DECISIONS.md), [estado](docs/STATE.md) y [plan de implementación](docs/IMPLEMENTATION_PLAN.md).
+Ver [contrato](docs/CONTRACT.md), [decisiones](docs/DECISIONS.md), [estado](docs/STATE.md) y [plan histórico](docs/archive/2026-11-29/IMPLEMENTATION_PLAN.md). Para trabajar desde cero, [tutorial](docs/TUTORIAL.md).
