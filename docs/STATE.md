@@ -11,7 +11,7 @@
 | Motor | 8 vistas y 480 vistas completas, reutilización 2.85 s con contadores idénticos | Validado |
 | Herramientas | 4 notebooks, anotador UI v2, visualizador; usuario confirmó funcionamiento base y visualizador | Implementado; ejecución completa notebooks/UI v2 no confirmada explícitamente |
 | Calibración | 42 configuraciones, 480 vistas dev; candidato 15, F1 0.232092 | Selección validada; E0 full pendiente |
-| CLI | 72 cuadros MP4 comparativo, sin excepción; tests sintéticos video/carpeta | Funcional; prueba real original/RGB pendiente |
+| CLI | 72 cuadros MP4 comparativo, sin excepción; tests sintéticos video/carpeta | Video original ejecutado; carpeta RGB real pendiente |
 | Documentación | Reorganización actual | Revisar antes de tag |
 
 ## Evidencia numérica
@@ -23,9 +23,13 @@
 - Confirmar `configs/baseline_calibrated.yaml` en Git, manifiestos, archivos de entorno y modelo exacto.
 - Materializar E0 events y E0 full, conservar original; revisar notebook 04 con rutas correctas.
 - Ejecutar los cuatro notebooks, verificar UI v2 y guardado/recarga; auditar GT, visibilidad y correspondencia anatómica. No cambiar referencias por conveniencia.
-- Probar CLI real sobre video original independiente y carpeta RGB; validar CSV. Preparar y evaluar los tres videos propios con anotaciones independientes.
+- Validar CSV del video original ejecutado y probar CLI real sobre carpeta RGB. Preparar y evaluar los tres videos propios con anotaciones independientes.
 - Revisar documentación contra repositorio local, pytest, árbol limpio, commit y tag MVP. Después liberar ramas.
 - Implementar propuestas, calibrar dev, seleccionar val, medir ablaciones, matriz E0–E3 y congelar final.yaml; evaluar test sin ajustes. Preparar reporte, slides, ZIP y demo.
 - Evaluador oficial y base de índices oficial siguen sin confirmar. Si llega, revisar compatibilidad y reevaluar predicciones sin editarlas.
+
+## Ampliación de herramientas individuales
+
+El usuario confirmó 95 pruebas locales tras recuperar los archivos del MVP. Posteriormente ejecutó `correr.py` sobre `PruebaSubirConLaMano.mp4` (262 cuadros, 7 eventos predichos; no implica aciertos). También confirmó el guardado manual al completar visibilidad inicial. Añadimos `evaluar.py` y conservamos `visualizar_video.py`; 99 pruebas aprobadas en la reconstrucción de patches, pendientes de repetir en el repositorio local. La evaluación individual real aún está pendiente. La rama visible en el último log es `main`; verificar antes de liberar. Continúan pendientes E0 full, CLI real RGB, auditorías y videos definitivos mientras no haya nueva evidencia.
 
 El plan de implementación original y las decisiones se conservan como historial, no como checklist vigente. Ver [cierre](MVP_RELEASE.md).

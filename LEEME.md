@@ -35,3 +35,7 @@ Conservamos `baseline.yaml` como referencia histórica. Usaremos `baseline_calib
 **Reglas comunes:** no usar GT durante inferencia, no ajustar con test, no corregir CSV predichos a mano, no subir datos/modelos/cachés pesadas a Git. Todos los resultados deben poder rastrearse a una configuración, entrada y versión del código.
 
 Los documentos de diseño y las versiones anteriores se conservan en [archivo histórico](docs/archive/README.md). Para trabajar, utilicemos las guías vigentes de arriba.
+
+## Pruebas rápidas sobre un video
+
+Además del benchmark completo tenemos un flujo individual: `correr.py` predice, `anotar.py` genera referencias, `evaluar.py` calcula métricas sobre los CSV y `visualizar_video.py` dibuja las predicciones sin volver a ejecutar el modelo. Podemos evaluar solo pose o solo eventos. Consulta el [tutorial](docs/TUTORIAL.md#flujo-individual-evaluar-y-visualizar-un-solo-video) y la [guía de evaluación](docs/EVALUATION_GUIDE.md#9-evaluación-individual). El visualizador comparativo `visualizar.py` conserva su responsabilidad original.

@@ -33,7 +33,8 @@ class VideoAnnotations(AnnotationSource):
         self.folder=Path(folder)
         self.info=info
 
-    def get_ground_truth(self):
+    def get_ground_truth(self, *, include_events=True):
+        """Permite evaluar pose sin consultar anotaciones de eventos."""
         n=self.info.num_frames
         if n is None:
             raise ValueError('Se necesita número de cuadros conocido')
@@ -52,7 +53,7 @@ class VideoAnnotations(AnnotationSource):
                 raise ValueError('Visibilidad incompleta')
         events=None
         path=self.folder/'eventos_gt.csv'
-        if path.exists():
+        if include_events and path.exists():
             with path.open(newline='') as f:
                 events=[Event(int(row['cuadro']),EventType(row['evento'])) for row in csv.DictReader(f)]
             if any(e.frame_index>=n for e in events):

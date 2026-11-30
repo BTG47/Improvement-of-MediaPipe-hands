@@ -14,7 +14,7 @@ python -m pip check
 python -m pytest tests/ -q
 ```
 
-Esperamos 95 pruebas en el corte actual (no incluyas pruebas omitidas como aprobadas). Revisa las versiones de [preparación de datos](DATA_SETUP.md); si falla una dependencia no actualices todo indiscriminadamente. El entorno y los manifiestos reales se comprueban en el repositorio del equipo antes del tag.
+Esperamos 99 pruebas tras incorporar el evaluador individual (no incluyas pruebas omitidas como aprobadas). Revisa las versiones de [preparación de datos](DATA_SETUP.md); si falla una dependencia no actualices todo indiscriminadamente. El entorno y los manifiestos reales se comprueban en el repositorio del equipo antes del tag.
 
 Descargo el modelo una sola vez siguiendo [models/README.md](../models/README.md). Compruebo que su SHA-256 sea `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`. El archivo debe quedar en `models/hand_landmarker.task`. No hace falta GPU ni descargar nada durante la demo.
 
@@ -112,3 +112,16 @@ El `--limit 1` usa buena luz. Para evaluar las tres condiciones retiro el límit
 | Cero eventos | Puede ser un fallo de calidad del detector, no de ejecución; reviso trayectoria y GT |
 
 Antes de pedir ayuda, comparto comando, traceback, YAML, commit y metadata. No envío toda la carpeta de DexYCB.
+
+## Flujo individual: evaluar y visualizar un solo video
+
+Cuando quiero probar rápidamente mi método no necesito los tres videos definitivos, DexYCB ni un benchmark. Desde la raíz ejecuto, usando siempre el mismo video original:
+
+```bash
+python correr.py --entrada ../PruebaSubirConLaMano.mp4 --config configs/baseline_calibrated.yaml --salida results/cli_original_01
+python anotar.py --entrada ../PruebaSubirConLaMano.mp4 --salida results/gt_original_01
+python evaluar.py --entrada ../PruebaSubirConLaMano.mp4 --predicciones results/cli_original_01 --referencias results/gt_original_01 --salida results/evaluacion_original_01
+python visualizar_video.py --entrada ../PruebaSubirConLaMano.mp4 --predicciones results/cli_original_01 --salida results/prueba_mano.mp4 --indices
+```
+
+Anoto sin consultar las predicciones. Marco V/N desde cuadro 0 y en cada transición de visibilidad; el contador debe cubrir todos los cuadros antes de guardar. No necesito diez eventos para una prueba informal. Si Guardar parece no responder, reviso el mensaje inferior y el contador; si estoy en el diálogo de salida, cancelo antes de corregir. El evaluador y el visualizador no ejecutan MediaPipe otra vez. Uso `--mode events` para evaluar solamente eventos o `--mode pose` para evaluar solo poses. El visualizador individual no requiere GT; `visualizar.py` sigue reservado a comparaciones de runs compatibles. Los directorios de evaluación y el MP4 de salida deben ser nuevos. Consulto `event_matches.csv` para localizar TP, FP y FN y revisar el fotograma original sin cambiar las referencias para favorecer el método. Ver [evaluación individual](EVALUATION_GUIDE.md#9-evaluación-individual).

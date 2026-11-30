@@ -26,6 +26,7 @@ hand-manipulation/
   tests/              # tests por bloque
   docs/               # guías vigentes y archive/
   preparar_datos.py / correr.py / benchmark.py / anotar.py / visualizar.py
+  evaluar.py / visualizar_video.py
   environment.yml / requirements.txt / .env.example / .gitignore
   datasets/derived/   # caché local
   videos_propios/    # originales y referencias locales
@@ -34,4 +35,4 @@ hand-manipulation/
 
 `core` no importa modelos ni lectores. Las interfaces se describen en [CONTRACT](CONTRACT.md); los ejemplos de extensión en [DEVELOPMENT_GUIDE](DEVELOPMENT_GUIDE.md). No agregamos dependencias o código de otros objetivos sin coordinación. Conservamos comentarios profesionales en español, docstrings de interfaces/clases y comentarios internos para lógica no obvia.
 
-Git: `master` estable, `feature/hand-pose` y `feature/grasp-release` desde el futuro tag `v0.1.0-mvp`. `v1.0.0` corresponderá a la entrega integrada. Código/config/manifiestos/pruebas/docs en Git; datos originales, pesos, .env, videos y resultados pesados por separado. No asumir que una carpeta vacía se conserva al clonar. El ZIP académico sí incluye videos, anotaciones, predicciones, comparación, informe y slides; no incluye DexYCB, entornos ni temporales. Ver requisitos en [PROJECT](../PROJECT.md).
+Git: rama estable (`main` en el último estado local comunicado; comprobar antes del tag), `feature/hand-pose` y `feature/grasp-release` desde el futuro tag `v0.1.0-mvp`. `v1.0.0` corresponderá a la entrega integrada. Código/config/manifiestos/pruebas/docs en Git; datos originales, pesos, .env, videos y resultados pesados por separado. No asumir que una carpeta vacía se conserva al clonar. El ZIP académico sí incluye videos, anotaciones, predicciones, comparación, informe y slides; no incluye DexYCB, entornos ni temporales. Ver requisitos en [PROJECT](../PROJECT.md).

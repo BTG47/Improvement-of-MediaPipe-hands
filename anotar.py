@@ -181,7 +181,24 @@ def main():
                 if l<=x<=r and t<=y<=b:
                     pending.append(f'jump:{timeline_frame(x,l,r,n)}' if action=='timeline' else action); break
         cv2.setMouseCallback(WINDOW,mouse)
-        keys={10:'enter',13:'enter',27:'esc',32:'space',2424832:'left',2555904:'right',65361:'left',65363:'right',81:'left',83:'right'}
+        # waitKeyEx devuelve códigos distintos según el backend de OpenCV.
+        # Admitir Enter principal y numérico en ASCII, Qt y X11.
+        keys = {
+            10: 'enter',
+            13: 'enter',
+            16777220: 'enter',
+            16777221: 'enter',
+            65293: 'enter',
+            65421: 'enter',
+            27: 'esc',
+            32: 'space',
+            2424832: 'left',
+            2555904: 'right',
+            65361: 'left',
+            65363: 'right',
+            81: 'left',
+            83: 'right',
+        }
         next_tick=time.monotonic()
         while True:
             if shown!=i:

@@ -98,3 +98,23 @@ summary = aggregate_metrics([result])
 `prediction` y `ground_truth` son objetos del contrato, no rutas CSV. Para la mayoría del trabajo usa benchmark y `compare_runs` (valida identidades, referencias, modos y parámetros). Consulta `metrics.json`, `per_sequence.csv`, metadata y predicciones. `python -m tools.smoke_evaluation` es una comprobación histórica específica de la vista 20200709_141754/836212060125; no autentica procedencia de sus CSV, no sustituye benchmark.
 
 Para reporte y exposición: explica hipótesis, técnica, conjunto, configuración, métrica y motivo, soporte, valores original/candidato, diferencia, ablación, caso visual y limitaciones. Separa dev/val/test y propios; no compares conjuntos distintos. Conserva predicciones sin correcciones para reevaluar si obtenemos el evaluador oficial. No confundas calibración del GT con calibración del detector.
+
+## 9. Evaluación individual
+
+Usamos `evaluar.py` para contrastar las predicciones de un video original con anotaciones independientes, sin inferencia ni DexYCB. No reemplaza el benchmark de los tres videos oficiales ni crea un run compatible con `compare_runs`.
+
+```bash
+python evaluar.py --entrada ../PruebaSubirConLaMano.mp4 --predicciones results/cli_original_01 --referencias results/gt_original_01 --mode full --salida results/evaluacion_original_01
+```
+
+| Modo | CSV de predicción | CSV de referencia | Métricas |
+|---|---|---|---|
+| full (por defecto) | puntos.csv, eventos.csv | visibilidad_gt.csv, eventos_gt.csv | DR, cobertura, jitter, eventos |
+| pose | puntos.csv | visibilidad_gt.csv | DR, cobertura, jitter |
+| events | eventos.csv | eventos_gt.csv | Precision, recall, F1, error temporal |
+
+El archivo de eventos puede tener solo cabecera si no existen eventos. Los modos selectivos no leen los CSV del objetivo omitido. El video se decodifica para comprobar su longitud real; no se recalculan poses. PCK no está disponible porque no anotamos landmarks espaciales en estos videos. Si existe `pose_metadata.csv` válido se calcula detección directa; sin ese archivo `direct_rate` y `direct_tp` son null, no asumimos que una pose recuperada fue detectada. No usar estos JSON como entradas a la agregación del benchmark.
+
+Se guardan `metrics.json` (evaluador local-v1, PCK@10 y tolerancia ±5 cuadros), `metadata.json` (rutas, hashes, dimensiones, FPS, modo y disponibilidad de procedencia) y, en modos con eventos, `event_matches.csv`. Este último conserva todos los TP, FP y FN, incluso predicciones duplicadas; reutiliza el emparejador óptimo del evaluador. El desfase firmado es cuadro predicho menos cuadro GT: positivo indica retraso. FP no tiene cuadro GT; FN no tiene cuadro predicho. Los hashes identifican archivos evaluados, pero no demuestran que las predicciones y referencias se produjeron sobre el mismo video: debemos garantizar esa correspondencia y mantener archivos inmutables durante la evaluación. Los directorios de salida son nuevos; no se sobrescriben. Si falla una escritura, no utilizar esa salida parcial.
+
+Una prueba individual utilizada para ajustar parámetros es evidencia de desarrollo, no evaluación independiente. No sustituimos los resultados de DexYCB ni los tres videos de entrega por esta prueba.

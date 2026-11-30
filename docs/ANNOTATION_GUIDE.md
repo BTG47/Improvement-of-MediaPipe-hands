@@ -56,3 +56,13 @@ cuadro,evento
 ```
 
 El segundo CSV ilustra solo dos transiciones, no un video definitivo de cinco objetos. Ambos archivos GT quedan al lado de video.mp4 salvo que se use `--salida`. Conservamos los originales y una copia de GT si hacemos revisiones. No confundimos `eventos_gt.csv` con `eventos.csv` (predicción). Después ejecutamos benchmark own según el tutorial. E0/E3 deben existir para la comparación real; mientras tanto se puede usar el mismo run dos veces.
+
+## Pruebas individuales y guardado
+
+Si Guardar no responde, compruebo primero el contador de visibilidad: todos los cuadros deben estar anotados, incluyendo los iniciales. Marco V/N según corresponda desde cuadro cero; no significa que toda la mano deba estar visible. Si el diálogo de salida oculta el mensaje de error, cancelo y corrijo los intervalos. El guardado incompleto está prohibido deliberadamente. Para evaluar un solo video uso [evaluación individual](EVALUATION_GUIDE.md#9-evaluación-individual). Para dibujar sus predicciones sin GT:
+
+```bash
+python visualizar_video.py --entrada ../PruebaSubirConLaMano.mp4 --predicciones results/cli_original_01 --salida results/prueba_mano.mp4 --indices
+```
+
+El MP4 no incluye audio y conserva el orden de cuadros. El último evento mostrado es historial, no un estado físico confirmado. Uso el mismo video original que procesé; los CSV oficiales no autentican su origen.
