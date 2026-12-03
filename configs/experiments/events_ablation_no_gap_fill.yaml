@@ -1,0 +1,28 @@
+# Objetivo 2. Solo cambian name y event_detector respecto a baseline_calibrated.yaml.
+# Parámetros iniciales SIN calibrar: reemplazar por selected.yaml de tools/calibrate_motion_events.py (solo dev).
+name: events_ablation_no_gap_fill
+seed: 42
+estimator:
+  method: mediapipe
+  params:
+    model_path: models/hand_landmarker.task
+    min_hand_detection_confidence: 0.5
+    min_hand_presence_confidence: 0.5
+    min_tracking_confidence: 0.5
+refiner: null
+event_detector:
+  method: motion_grasp
+  params:
+    close_delta: 0.1
+    open_delta: 0.15
+    persistence: 2
+    max_missing: 5
+    use_multi_finger: true
+    use_motion: true
+    smooth_window: 3
+    max_gap: 0
+    still_speed: 0.03
+    move_speed: 0.06
+    dwell_window: 8
+    min_approach: 0.5
+    onset_offset: 0

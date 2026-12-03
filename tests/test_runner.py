@@ -104,3 +104,40 @@ def test_refiner_initial(tmp_path,setup_run,monkeypatch):
     ExperimentRunner(tmp_path,config,dataset='dexycb',split='dev').run([job],a)
     ExperimentRunner(tmp_path,config,dataset='dexycb',split='dev',mode='events').run([job],b,reuse=a)
     for p in (a,b): assert (prediction_folder(p,'synthetic')/'initial'/'puntos.csv').exists()
+
+
+def test_full_reuse_matches_fresh(tmp_path, setup_run, monkeypatch):
+    """El modo full con caché recalcula eventos y métricas sin ejecutar pose."""
+    config, job, _ = setup_run
+    a, b = tmp_path/'fresh', tmp_path/'cached'
+    runner = ExperimentRunner(tmp_path, config, dataset='dexycb', split='dev')
+    first = runner.run([job], a)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('No debe ejecutarse el estimador')
+    monkeypatch.setattr(Estimator, 'estimate', forbidden)
+    second = runner.run([job], b, reuse=a)
+    assert first == second
+    from experiments.results import compare_runs
+    assert compare_runs(a, b)['common_jitter']['baseline'] == compare_runs(a, b)['common_jitter']['candidate']
+
+
+def test_full_reuse_refiner(tmp_path, setup_run, monkeypatch):
+    """Conserva las poses iniciales y refinadas al reutilizar un run de pose."""
+    from core import PoseRefiner
+    from inference.registry import REFINERS
+    from test_inference import pose
+    class Refiner(PoseRefiner):
+        def refine(self, source, poses):
+            return [pose(i, 1) for i in range(len(poses))]
+    monkeypatch.setitem(REFINERS, 'test', Refiner)
+    config, job, _ = setup_run
+    config['refiner'] = {'method':'test','params':{}}
+    a,b,c = (tmp_path/x for x in ('pose','cached','fresh'))
+    ExperimentRunner(tmp_path,config,dataset='dexycb',split='dev',mode='pose').run([job],a)
+    runner = ExperimentRunner(tmp_path,config,dataset='dexycb',split='dev')
+    expected = runner.run([job],c)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('No debe ejecutarse el refinador')
+    monkeypatch.setattr(Refiner, 'refine', forbidden)
+    assert runner.run([job],b,reuse=a) == expected
+    assert (prediction_folder(b,'synthetic')/'initial'/'puntos.csv').read_bytes() == (prediction_folder(a,'synthetic')/'initial'/'puntos.csv').read_bytes()

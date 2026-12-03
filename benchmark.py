@@ -74,8 +74,8 @@ def main():
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
         parser.error('--limit debe ser positivo')
-    if args.reuse_poses and args.mode != 'events':
-        parser.error('--reuse-poses requiere --mode events')
+    if args.reuse_poses and args.mode not in ('events', 'full'):
+        parser.error('--reuse-poses requiere --mode events o full')
     if args.dataset == 'own' and args.split is not None:
         parser.error('--split solo aplica a DexYCB')
     split = (args.split or 'dev') if args.dataset=='dexycb' else None

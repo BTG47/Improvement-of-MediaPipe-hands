@@ -6,6 +6,7 @@ from .estimators.mediapipe_estimator import MediaPipeEstimator
 from .estimators.clahe_estimator import CLAHEEstimator
 from .estimators.gamma_estimator import GammaEstimator
 from .events.simple_detector import SimpleEventDetector
+from .events.motion_grasp_detector import MotionGraspDetector
 from .pipeline import InferencePipeline
 from .refiners.ema import EMARefiner
 
@@ -16,7 +17,7 @@ ESTIMATORS = {
     'gamma': GammaEstimator,
 }
 REFINERS = {'ema': EMARefiner}
-EVENT_DETECTORS = {'simple': SimpleEventDetector}
+EVENT_DETECTORS = {'simple': SimpleEventDetector, 'motion_grasp': MotionGraspDetector}
 
 
 def load_config(path):

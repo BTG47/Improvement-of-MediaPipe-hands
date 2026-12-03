@@ -83,7 +83,7 @@ class ExperimentRunner:
         jobs = list(jobs)
         if not jobs or len({j.sequence_id for j in jobs}) != len(jobs):
             raise ValueError('Conjunto vacío o duplicado')
-        if self.mode not in ('pose', 'events', 'full') or (reuse and self.mode != 'events'):
+        if self.mode not in ('pose', 'events', 'full') or (reuse and self.mode not in ('events', 'full')):
             raise ValueError('Modo o reutilización inválidos')
         output = Path(output)
         output.mkdir(parents=True, exist_ok=False)

@@ -14,8 +14,8 @@ class InferencePipeline:
         """Ejecuta pose, eventos o ambos. La caché debe validarse externamente."""
         if mode not in ('pose', 'events', 'full'):
             raise ValueError('Modo inválido')
-        if cached_poses is not None and mode != 'events':
-            raise ValueError('Reutilización solo en modo events')
+        if cached_poses is not None and mode not in ('events', 'full'):
+            raise ValueError('Reutilización solo en modos events y full')
         info = source.get_info()
         if cached_poses is None:
             self.estimator.reset(info)

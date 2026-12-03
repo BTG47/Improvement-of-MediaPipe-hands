@@ -10,7 +10,7 @@ python benchmark.py --config configs/baseline.yaml --split dev --output results/
 python benchmark.py --config configs/baseline.yaml --split dev --mode events --reuse-poses results/baseline_dev_01 --output results/events_dev_01
 ```
 
-`--limit` cuenta grabaciones completas (todas sus cámaras) en DexYCB, en orden lexicográfico de identificador; en videos propios cuenta videos. No es un muestreo aleatorio. Las ejecuciones parciales registran `partial: true`. El modo predeterminado es `full`, dataset `dexycb`, split `dev`. `pose` omite eventos; `events` ejecuta el estimador si no hay caché y omite las métricas de pose. `--reuse-poses` solo se admite en `events`. No comparar directamente modos distintos.
+`--limit` cuenta grabaciones completas (todas sus cámaras) en DexYCB, en orden lexicográfico de identificador; en videos propios cuenta videos. No es un muestreo aleatorio. Las ejecuciones parciales registran `partial: true`. El modo predeterminado es `full`, dataset `dexycb`, split `dev`. `pose` omite eventos; `events` ejecuta el estimador si no hay caché y omite las métricas de pose. `--reuse-poses` se admite en `events` y `full`; en `full` se recalculan las métricas de pose y eventos sin repetir el estimador ni el refinador. No comparar directamente modos distintos.
 
 ## Desarrollo y ablaciones
 
@@ -52,8 +52,8 @@ Quiero que usemos los mismos datos y configuraciones de referencia para no perde
 ```bash
 # Materializar los eventos del candidato calibrado (rápido, modo events).
 python benchmark.py --config configs/baseline_calibrated.yaml --split dev --mode events --reuse-poses results/baseline_dev_01 --output results/E0_events_dev
-# Materializar E0 completo (vuelve a ejecutar MediaPipe; no admite caché full).
-python benchmark.py --config configs/baseline_calibrated.yaml --split dev --mode full --output results/E0_dev
+# Materializar E0 completo reutilizando poses verificadas.
+python benchmark.py --config configs/baseline_calibrated.yaml --split dev --mode full --reuse-poses results/baseline_dev_01 --output results/E0_dev
 ```
 
 Verifica TP=81, FP=137, FN=399, error_sum=216 en el primer run. En el segundo contrasta también la pose con el original y guarda cualquier discrepancia; no manipules salidas para que coincidan. Los tiempos históricos (42.12 s full y 2.85 s events con 8 vistas) no son una garantía en otros equipos. Si no tengo caché compatible, corro full o pose de nuevo. Para comparar solo pose, ejecuto dos runs pose; para eventos, dos runs events. Para el reporte integrado, los cuatro full.
@@ -84,3 +84,7 @@ Repito E0 y demás métodos con los mismos splits/modos. Abro notebook 04 con su
 Son nombres de ejemplo, no técnicas obligatorias. Medimos al menos tres técnicas del curso y no cambiamos varios factores a la vez en una ablación. El efecto puede depender de la combinación. No confundimos mejora de pose con mejora de eventos: E0/E1 y E2/E3 aíslan pose; E0/E2 y E1/E3 aíslan detector.
 
 Antes de compartir un resultado, guardo commit, estado dirty, configuración, modelo, IDs, hashes, modo, split, versión del evaluador, métricas, soportes, predicciones y casos visuales. Los resultados históricos dirty se conservan como evidencia de desarrollo, no como ejecución de un commit limpio. No ejecutar test antes de la selección conjunta.
+
+## Cierre integrado
+
+Usar `grid_motion_grasp_fast.yaml` para la búsqueda reducida de desarrollo (36 combinaciones); conservar la rejilla completa original. `python -m tools.freeze_final_configs --calibration results/calibration_motion_final` crea E2, E3 (`configs/final.yaml`) y las cuatro ablaciones calibradas. No ajustar a partir de test ni de los videos propios. `python -m tools.run_final_matrix --split val --output results/final_val_01` ejecuta E0–E3 en modo full con cachés compatibles y exporta comparaciones. Para test se requiere `--confirm-test`; para videos usar `--dataset own` sin split. Cada salida es nueva; conservar los resultados previos.
