@@ -1,0 +1,18 @@
+name: pose_abl_gamma_08
+seed: 42
+estimator:
+  method: gamma
+  params:
+    model_path: models/hand_landmarker.task
+    min_hand_detection_confidence: 0.5
+    min_hand_presence_confidence: 0.5
+    min_tracking_confidence: 0.5
+    gamma: 0.8
+refiner: null
+event_detector:
+  method: simple
+  params:
+    close_threshold: 0.5
+    open_threshold: 0.65
+    persistence: 2
+    max_missing: 5
