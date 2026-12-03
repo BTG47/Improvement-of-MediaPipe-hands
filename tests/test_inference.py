@@ -9,6 +9,9 @@ from core import (Frame, SequenceInfo, FrameSource, HandPoseEstimator, HandPose,
 from inference import InferencePipeline, export_prediction, build_pipeline, load_config
 from inference.events.simple_detector import SimpleEventDetector
 from inference.estimators.mediapipe_estimator import MediaPipeEstimator
+from inference.estimators.clahe_estimator import CLAHEEstimator
+from inference.estimators.gamma_estimator import GammaEstimator
+from inference.refiners.ema import EMARefiner
 
 
 class Source(FrameSource):
@@ -102,6 +105,94 @@ def test_registry():
     assert isinstance(build_pipeline(config).estimator,MediaPipeEstimator)
     config['estimator']['method']='unknown'
     with pytest.raises(ValueError): build_pipeline(config)
+
+
+def test_candidate_registry():
+    from pathlib import Path
+    config=load_config(Path(__file__).resolve().parents[1]/'configs/experiments/pose_candidate.yaml')
+    pipeline=build_pipeline(config)
+    assert isinstance(pipeline.estimator,MediaPipeEstimator)
+    assert isinstance(pipeline.refiner,EMARefiner)
+    assert pipeline.refiner.alpha == 0.95
+
+
+@pytest.mark.parametrize('gamma',[0.8,1.0,1.2])
+def test_gamma_registry_and_preprocessing(gamma,monkeypatch):
+    estimator=GammaEstimator(gamma=gamma)
+    source=Source(1)
+    frame=source.read_frame(0)
+    captured={}
+
+    def fake_estimate(self, enhanced_frame):
+        captured['frame']=enhanced_frame
+        return HandPose(0,np.zeros((21,2),dtype=np.float32),
+                        PoseSource.DETECTED,Handedness.RIGHT)
+
+    monkeypatch.setattr(MediaPipeEstimator,'estimate',fake_estimate)
+    result=estimator.estimate(frame)
+    assert captured['frame'].image.shape == frame.image.shape
+    assert captured['frame'].image.dtype == np.uint8
+    assert result.landmarks.shape == (21,2)
+    assert result.landmarks.dtype == np.float32
+
+
+@pytest.mark.parametrize('gamma',[0,0.05,3.1,True,'1.0'])
+def test_gamma_rejects_invalid_gamma(gamma):
+    with pytest.raises(ValueError):
+        GammaEstimator(gamma=gamma)
+
+
+def test_clahe_registry_and_preprocessing(monkeypatch):
+    from pathlib import Path
+    config=load_config(Path(__file__).resolve().parents[1]/'configs/experiments/pose_abl_clahe.yaml')
+    estimator=build_pipeline(config).estimator
+    assert isinstance(estimator, CLAHEEstimator)
+
+    source=Source(1)
+    frame=source.read_frame(0)
+    captured={}
+
+    def fake_estimate(self, enhanced_frame):
+        captured['frame']=enhanced_frame
+        return HandPose(0, np.zeros((21,2),dtype=np.float32),
+                        PoseSource.DETECTED, Handedness.RIGHT)
+
+    monkeypatch.setattr(MediaPipeEstimator, 'estimate', fake_estimate)
+    result=estimator.estimate(frame)
+    assert captured['frame'].index == 0
+    assert captured['frame'].timestamp_s == frame.timestamp_s
+    assert captured['frame'].image.dtype == np.uint8
+    assert captured['frame'].image.shape == frame.image.shape
+    assert result.landmarks.dtype == np.float32
+    assert result.landmarks.shape == (21,2)
+    assert result.source is PoseSource.DETECTED
+
+
+def test_ema_refiner_smoots_and_isolates_sequences():
+    refiner=EMARefiner(alpha=0.5)
+    source=Source(4)
+    poses=[
+        pose(0,1),
+        pose(1,0),
+        pose(2,None),
+        pose(3,1),
+    ]
+    result=refiner.refine(source,poses)
+    assert [p.frame_index for p in result] == [0,1,2,3]
+    assert result[0].landmarks.dtype == np.float32
+    assert np.allclose(result[0].landmarks[4,0],10)
+    assert np.allclose(result[1].landmarks[4,0],5)
+    assert result[2].landmarks is None
+    assert np.allclose(result[3].landmarks[4,0],10)
+
+    second=refiner.refine(source,[pose(0,1),pose(1,0)])
+    assert np.allclose(second[1].landmarks[4,0],5)
+
+
+@pytest.mark.parametrize('alpha',[0,-0.1,1.1,True,'0.5'])
+def test_ema_rejects_invalid_alpha(alpha):
+    with pytest.raises(ValueError):
+        EMARefiner(alpha=alpha)
 
 
 def test_mediapipe_mock(tmp_path,monkeypatch):

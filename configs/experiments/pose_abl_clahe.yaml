@@ -1,0 +1,19 @@
+name: pose_abl_clahe
+seed: 42
+estimator:
+  method: clahe
+  params:
+    model_path: models/hand_landmarker.task
+    min_hand_detection_confidence: 0.5
+    min_hand_presence_confidence: 0.5
+    min_tracking_confidence: 0.5
+    clip_limit: 2.0
+    tile_grid_size: [8, 8]
+refiner: null
+event_detector:
+  method: simple
+  params:
+    close_threshold: 0.5
+    open_threshold: 0.65
+    persistence: 2
+    max_missing: 5

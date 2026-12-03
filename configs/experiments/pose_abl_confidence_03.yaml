@@ -1,0 +1,17 @@
+name: pose_abl_confidence_03
+seed: 42
+estimator:
+  method: mediapipe
+  params:
+    model_path: models/hand_landmarker.task
+    min_hand_detection_confidence: 0.3
+    min_hand_presence_confidence: 0.3
+    min_tracking_confidence: 0.3
+refiner: null
+event_detector:
+  method: simple
+  params:
+    close_threshold: 0.5
+    open_threshold: 0.65
+    persistence: 2
+    max_missing: 5

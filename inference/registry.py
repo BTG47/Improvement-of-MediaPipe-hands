@@ -3,12 +3,19 @@ from pathlib import Path
 import yaml
 from core import HandPoseEstimator, EventDetector, PoseRefiner
 from .estimators.mediapipe_estimator import MediaPipeEstimator
+from .estimators.clahe_estimator import CLAHEEstimator
+from .estimators.gamma_estimator import GammaEstimator
 from .events.simple_detector import SimpleEventDetector
 from .pipeline import InferencePipeline
+from .refiners.ema import EMARefiner
 
 BASE = Path(__file__).resolve().parents[1]
-ESTIMATORS = {'mediapipe': MediaPipeEstimator}
-REFINERS = {}
+ESTIMATORS = {
+    'mediapipe': MediaPipeEstimator,
+    'clahe': CLAHEEstimator,
+    'gamma': GammaEstimator,
+}
+REFINERS = {'ema': EMARefiner}
 EVENT_DETECTORS = {'simple': SimpleEventDetector}
 
 
